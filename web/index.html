@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HAI-Agent · 操作系统实验室</title>
+<link rel="stylesheet" href="/style.css">
+<header><b><i>H</i> HAI-Agent</b><span>计算机课程实验室</span><small id="mode">连接中</small><button id="reset">＋ 新会话</button></header>
+<main><section><div class="top"><label>OPERATING SYSTEMS　/　01</label><h1>页面置换实验室</h1>
+<p>用一段访问序列，找出 FIFO 和 LRU 的分歧。</p></div>
+<div id="chat" aria-live="polite"></div>
+<div class="composer"><div id="actions"></div>
+<form><textarea aria-label="输入问题" placeholder="输入算法、页框数和访问序列…" maxlength="1500"></textarea><button id="send">发送 ↑</button></form>
+<footer>Enter 发送　 Shift + Enter 换行</footer></div></section>
+<aside><div class="panel"><div class="bar"><h2>执行轨迹</h2><span id="score">尚未练习</span></div>
+<div id="trace"></div></div>
+<div class="panel"><h2>工具记录</h2><div id="events"></div></div>
+<div class="panel"><h2>课程依据</h2><div id="notes"></div></div></aside></main>
+<script src="/app.js"></script></html>

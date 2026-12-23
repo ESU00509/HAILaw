@@ -1,0 +1,149 @@
+"""One bounded LangGraph turn. Keep computed facts separate from model prose."""
+import json
+import os
+import re
+from time import perf_counter
+from typing import TypedDict
+
+import httpx
+from langgraph.graph import StateGraph, START, END
+from tools_os import TOOLS, execute_tool
+
+
+class Turn(TypedDict, total=False):
+    text: str
+    state: dict
+    messages: list
+    result: dict
+    call: dict
+    done: bool
+    count: int
+
+
+def online():
+    return bool(os.getenv("HAI_API_KEY") and os.getenv("HAI_MODEL"))
+
+
+def local_route(text, state):
+    s = text.upper().translate(str.maketrans("一二三四五六七八九两", "1234567892"))
+    if state.get("exercise") and (m := re.fullmatch(r"(?:淘汰|页|答案是)?\s*(\d+)[。！]?",s)):
+        return "grade_exercise", {"page":int(m[1])}
+    if re.search("出.*题|考我|练习|再来.*题", s):
+        return "make_exercise", {}
+    if re.search("依据|讲义|定义|什么是|规则|BELADY|异常|概念",s):
+        return "search_notes", {"query":s}
+    args = {}
+    policies = set(re.findall("FIFO|LRU",s))
+    if len(policies)==1:
+        args["policy"] = next(iter(policies))
+    if len(policies)==2 or re.search("对比|比较|为什么.*算成",s):
+        args["compare"]=True
+    if m:=re.search(r"(\d+)\s*个?\s*空?(?:页框|框)",s):
+        args["frames"]=int(m[1])
+    if m:=re.search(r"(?:访问(?:序列)?|序列|^)\s*[为是：:\[]*\s*(\d+(?:[ ,，、]+\d+)+)",s):
+        args["refs"]=[int(x) for x in re.findall(r"\d+",m[1])]
+    if m:=re.search(r"淘汰[了的页是为 ]*(\d+)",s):
+        args["victim"]=int(m[1])
+    if m:=re.search(r"(\d+)\s*次缺页",s):
+        args["faults"]=int(m[1])
+    if re.search(r"(?:缺页|命中)[、，, ]+(?:缺页|命中)|前\d步",s):
+        args["prefix"]=[x=="缺页" for x in re.findall("(?<!次)缺页|命中",s)]
+    if set(args)=={"policy"} and not state.get("task"):
+        return "search_notes", {"query":s}
+    return ("simulate_paging",args) if args else ("clarify",{})
+
+
+def request_model(messages):
+    tools=[{"type":"function","function":{"name":name,"description":cls.__doc__,
+            "parameters":cls.model_json_schema()}} for name,cls in TOOLS.items()]
+    url=os.getenv("HAI_BASE_URL","https://api.openai.com/v1").rstrip("/")
+    res=httpx.post(url+"/chat/completions",timeout=15,
+        headers={"Authorization":"Bearer "+os.environ["HAI_API_KEY"]},
+        json={"model":os.environ["HAI_MODEL"],"messages":messages,"tools":tools,"tool_choice":"auto"})
+    res.raise_for_status()
+    return res.json()["choices"][0]["message"]
+
+
+def start(t):
+    state=t["state"]
+    prompt=("你是操作系统助教。每轮必须调用工具，不凭空作答。每次只发一个调用。"
+            "根据工具结果决定是否需要补充调用，已解决就回复 DONE。计算结果由服务端直接展示。"
+            "不要猜测缺失参数。仅当学生明确交卷才评分。初始非空不支持。"
+            "同一题追问时只提交变更值，若比较两算法用 compare。当前会话："+json.dumps(state,ensure_ascii=False))
+    return {"messages":[{"role":"system","content":prompt},{"role":"user","content":t["text"]}],
+            "count":0, "result":{"events":[],"runs":[],"sources":[],"answer":"","status":"ok",
+                                "mode":"model" if online() else "local"}}
+
+
+def decide(t):
+    if not online():
+        name,args=local_route(t["text"],t["state"])
+        return {"call":{"id":"local","function":{"name":name,"arguments":json.dumps(args)}}}
+    try:
+        msg=request_model(t["messages"])
+    except httpx.HTTPError:
+        if not t["count"]:
+            raise
+        out=t["result"]
+        out["status"]="partial"
+        out["answer"]+="\n后续模型请求失败，仅显示已完成的工具结果。"
+        return {"done":True,"result":out}
+    calls=msg.get("tool_calls") or []
+    if not calls:
+        if not t["count"]:
+            raise ValueError("模型没有选择工具")
+        return {"done":True}
+    if len(calls)!=1:
+        raise ValueError("仅支持串行工具调用")
+    return {"call":calls[0]}
+
+
+def act(t):
+    out,state=t["result"],t["state"]
+    call=t["call"]
+    fn=call["function"]
+    name=fn["name"]
+    params=TOOLS[name].model_validate_json(fn["arguments"])
+    signature=name+params.model_dump_json()
+    if signature in state.setdefault("_seen",[]):
+        return {"done":True}
+    state["_seen"].append(signature)
+    if name=="grade_exercise" and str(params.page) not in re.findall(r"\d+",t["text"]):
+        raise ValueError("请用数字提交答案")
+    if name=="make_exercise" and not re.search("题|考我|练习|再来|quiz",t["text"],re.I):
+        raise ValueError("请明确要求出题")
+    previous=out["runs"]
+    answer=execute_tool(state,name,params,out)
+    if previous and out["runs"] is not previous:
+        out["runs"]=previous+out["runs"]
+    out["answer"]=(out["answer"]+"\n"+answer).strip()
+    count=t["count"]+1
+    done=not online() or count>=3 or out["status"]=="waiting" or name=="grade_exercise"
+    return {"result":out,"state":state,"done":done,"count":count,
+            "messages":t["messages"]+[{"role":"assistant","content":None,"tool_calls":[call]},
+            {"role":"tool","tool_call_id":call["id"],"content":answer}]}
+
+
+flow=StateGraph(Turn)
+for node in (start,decide,act):
+    flow.add_node(node.__name__,node)
+flow.add_edge(START,"start")
+flow.add_edge("start","decide")
+flow.add_conditional_edges("decide",lambda t: END if t.get("done") else "act")
+flow.add_conditional_edges("act",lambda t: END if t.get("done") else "decide")
+graph=flow.compile()
+
+
+def run(text, state):
+    begin=perf_counter()
+    if re.search("初始(?:状态)?(?:为)?非空|初始不为空|初始已有",text):
+        raise ValueError("当前仅支持初始为空的页框")
+    t=graph.invoke({"text":text,"state":state},{"recursion_limit":10})
+    state=t["state"]
+    state.pop("_seen",None)
+    out=t["result"]
+    out.update(elapsed_ms=round(1000*(perf_counter()-begin)),correct=state.get("correct",0),
+               attempts=state.get("attempts",0))
+    return state,out
+
+

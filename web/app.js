@@ -1,0 +1,96 @@
+const $=id=>document.getElementById(id);
+function add(parent,tag,text="",cls=""){
+  const e=document.createElement(tag); e.textContent=text;e.className=cls;parent.append(e);return e
+}
+function button(parent,text,handler,cls=""){
+  const b=add(parent,"button",text,cls);b.type="button";b.onclick=handler;return b
+}
+const input=document.querySelector("textarea"),chat=$("chat"),trace=$("trace");
+const demo="FIFO，两个空框，访问 1 2 1 3。前三步缺页、缺页、命中，最后淘汰了 2，我哪里错了？";
+const compare="对比 FIFO 和 LRU，3 个页框，访问 1 2 3 4 1 2 5 1 2 3 4 5";
+let tid=localStorage.getItem("hai-thread"),busy=false, retry=null;
+async function api(url,data){
+  const res=await fetch("/api/threads"+url,data?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)}:{});
+  if(!res.ok){const err=await res.json();throw Error(typeof err.detail==="string"?err.detail:"请求失败")}
+  return res.json()
+}
+function draw(run,index,err){
+  const box=add(trace,"div");
+  function paint(i){
+    box.replaceChildren();
+    const nav=add(box,"div","","nav");
+    add(nav,"b",run.policy+" · "+run.frames+" 框 · "+run.faults+" 次缺页");
+    button(nav,"←",()=>paint(i-1)).disabled=i===0;
+    button(nav,"→",()=>paint(i+1)).disabled=i===run.trace.length-1;
+    const grid=add(box,"div","","grid"),labels=add(grid,"div","","col");
+    ["访问",...run.trace[0].slots.map((_,j)=>"框 "+(j+1)),"结果"].forEach(x=>add(labels,"div",x));
+    run.trace.forEach((r,j)=>{
+      const c=add(grid,"div","","col"+(i===j?" selected":"")+(err===j+1?" err":""));
+      c.onclick=()=>paint(j);c.style.cursor="pointer";
+      add(c,"div",r.page,"head");
+      r.slots.forEach(x=>add(c,"div",x??"–"));
+      add(c,"div",r.fault?"缺":"中",r.fault?"miss":"hit")
+    });
+    const r=run.trace[i];
+    const line=add(box,"div","","explain");
+    add(line,"b","第 "+r.step+" 步　"+(r.fault?"缺页":"命中")+(r.evicted!==null?"，淘汰页 "+r.evicted:"")+(err===r.step?" · 与作答不一致":""));
+    add(line,"div","淘汰优先级　"+r.eviction_order.join(" → "),"hint");
+    const selected=grid.querySelector(".selected");
+    trace.scrollLeft=selected.offsetLeft-grid.offsetLeft-trace.clientWidth/2
+  }
+  paint(index)
+}
+function show(r,card){
+  document.querySelectorAll("article").forEach(e=>e.classList.remove("active"));card?.classList.add("active");
+  for(const el of [trace,$("events"),$("notes")])el.replaceChildren();
+  if(!r?.runs.length){
+    const e=add(trace,"div","","empty");
+    if(!r)add(e,"b","1 → 2 → 1 → 3");
+    add(e,"p",r?"本轮没有模拟记录。可回放之前的计算。":"运行左侧示例，逐步查看页框变化与淘汰顺序。","hint")
+  }
+  r?.runs.forEach((run,j)=>draw(run,(j===0&&r.error_step||run.trace.length)-1,j===0?r.error_step:null));
+  if(r){
+    r.events.forEach((s,i)=>add($("events"),"span",(i+1)+" "+s));
+    add($("events"),"div",(r.mode==="model"?"模型选路":"离线规则")+" · "+r.elapsed_ms+" ms","hint")
+  }else add($("events"),"p","等待第一个任务","hint");
+  if(!r?.sources.length)add($("notes"),"p","暂无引用。可以问我 FIFO 或 LRU 的规则。","hint");
+  r?.sources.forEach(n=>{const d=add($("notes"),"details");add(d,"summary","操作系统 / "+n.title);add(d,"p",n.text)});
+}
+function render(r){
+  add(chat,"article",r.message,"user");
+  const card=add(chat,"article",r.answer);
+  button(card,"回放本轮 ↗",()=>{show(r,card);if(innerWidth<=860)trace.scrollIntoView()});
+  $("score").textContent="练习答对 "+r.correct+" / "+r.attempts;
+  show(r,card);chat.scrollTop=chat.scrollHeight
+}
+async function init(){
+  if(!tid){tid=(await api("",{})).id;localStorage.setItem("hai-thread",tid)}
+  const h=await api("/"+tid);
+  $("mode").textContent=h.mode==="model"?"模型工具模式":"离线规则模式";
+  chat.replaceChildren();show(null);
+  if(!h.turns.length){
+    const w=add(chat,"div","","welcome");
+    add(w,"b","从一道题开始");
+    button(w,"01　帮我找出 FIFO 作答中的错误 ↗",()=>send(demo));
+    button(w,"02　同一序列，对比两种算法 ↗",()=>send(compare));
+    button(w,"03　出一道变式题考考我 ↗",()=>send("出一道题考我"))
+  }
+  h.turns.forEach(render)
+}
+async function send(value){
+  const message=value.trim();if(busy||!message||!tid)return;
+  busy=true;$("send").disabled=true;$("reset").disabled=true;input.value="";
+  if(retry?.message!==message)retry={message,request_id:crypto.randomUUID()};
+  const loading=add(chat,"article","正在处理…");chat.scrollTop=chat.scrollHeight;
+  try{
+    const r=await api("/"+tid+"/turns",retry);
+    retry=null;loading.remove();chat.querySelector(".welcome")?.remove();render(r)
+  }catch(e){loading.textContent=e.message;input.value=message}
+  finally{busy=false;$("send").disabled=false;$("reset").disabled=false}
+}
+for(const [name,q] of [["示例纠错",demo],["算法对比",compare],["查依据","讲义依据在哪？"],["考考我","换一道题考我"]])
+  button($("actions"),name,()=>send(q));
+$("reset").onclick=()=>{localStorage.removeItem("hai-thread");location.reload()};
+document.querySelector("form").onsubmit=e=>{e.preventDefault();send(input.value)};
+input.onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();send(input.value)}};
+init().catch(()=>add(chat,"p","无法恢复会话，请点击新会话。"))
