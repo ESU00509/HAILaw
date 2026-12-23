@@ -1,0 +1,10 @@
+$ErrorActionPreference = 'Stop'
+Set-Location -LiteralPath $PSScriptRoot
+if (!(Test-Path -LiteralPath '.venv\Scripts\python.exe')) {
+    python -m venv .venv
+    if ($LASTEXITCODE -ne 0) {throw 'Python 3.13 required'}
+}
+$python = '.venv\Scripts\python.exe'
+& $python -m pip install -r requirements.txt
+if ($LASTEXITCODE -ne 0) {throw 'Dependency installation failed'}
+& $python -m uvicorn app:app --host 127.0.0.1 --port 8000
