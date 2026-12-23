@@ -1,0 +1,3 @@
+{"id":"dev01","turns":["FIFO，2个空框，访问1 2 1 3。前三步缺页、缺页、命中，最后淘汰2。"],"expect":{"first_error":4,"evicted":1}}
+{"id":"dev02","turns":["FIFO，初始空，序列1 2 1 3，几次缺页？","两个框","改成LRU呢？最后淘汰哪页？"],"expect":{"clarify":"frames","fifo_faults":3,"lru_faults":3,"lru_last_victim":2}}
+{"id":"dev03","turns":["FIFO，2个空框，访问1 2 1 3，我算出4次缺页，第一处错在哪？"],"expect":{"faults":3,"first_error":null,"ask_for_steps":true}}

@@ -49,3 +49,8 @@ Thumbs.db
 
 # Gradio
 .gradio/
+
+rag_store/
+*.db-*
+.env.*
+
