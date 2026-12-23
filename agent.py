@@ -21,7 +21,7 @@ class Turn(TypedDict, total=False):
 
 
 def online():
-    return bool(os.getenv("HAI_API_KEY") and os.getenv("HAI_MODEL"))
+    return bool(os.getenv("DEEPSEEK_API_KEY")) or bool(os.getenv("HAI_API_KEY") and os.getenv("HAI_MODEL"))
 
 
 def local_route(text, state):
@@ -32,6 +32,12 @@ def local_route(text, state):
         return "make_exercise", {}
     if re.search("依据|讲义|定义|什么是|规则|BELADY|异常|概念",s):
         return "search_notes", {"query":s}
+    jobs = re.findall(r"([A-Z][A-Z0-9_]*)\s*[(（]\s*(\d+)\s*[,，]\s*(\d+)\s*[)）]",s)
+    cpu = set(re.findall("FCFS|SJF",s))
+    if cpu or jobs:
+        return "schedule_cpu", {
+            "policy": "BOTH" if len(cpu)==2 else next(iter(cpu),None),
+            "jobs": [dict(name=n,arrival=int(a),burst=int(b)) for n,a,b in jobs] or None}
     args = {}
     policies = set(re.findall("FIFO|LRU",s))
     if len(policies)==1:
@@ -56,17 +62,25 @@ def local_route(text, state):
 def request_model(messages):
     tools=[{"type":"function","function":{"name":name,"description":cls.__doc__,
             "parameters":cls.model_json_schema()}} for name,cls in TOOLS.items()]
-    url=os.getenv("HAI_BASE_URL","https://api.openai.com/v1").rstrip("/")
+    deepseek = os.getenv("DEEPSEEK_API_KEY")
+    url = "https://api.deepseek.com" if deepseek else os.getenv("HAI_BASE_URL","https://api.openai.com/v1").rstrip("/")
+    model = os.getenv("DEEPSEEK_MODEL","deepseek-flash") if deepseek else os.environ["HAI_MODEL"]
+    body = dict(model=model, messages=messages, tools=tools, tool_choice="auto", max_tokens=768)
+    if deepseek:
+        body.update(thinking={"type":"disabled"}, temperature=0)
     res=httpx.post(url+"/chat/completions",timeout=15,
-        headers={"Authorization":"Bearer "+os.environ["HAI_API_KEY"]},
-        json={"model":os.environ["HAI_MODEL"],"messages":messages,"tools":tools,"tool_choice":"auto"})
+        headers={"Authorization":"Bearer "+(deepseek or os.environ["HAI_API_KEY"])},
+        json=body)
     res.raise_for_status()
-    return res.json()["choices"][0]["message"]
+    data=res.json()
+    msg=data["choices"][0]["message"]
+    msg["_usage"]={k:data.get("usage",{}).get(k,0) for k in ("prompt_tokens","completion_tokens")}
+    return msg
 
 
 def start(t):
     state=t["state"]
-    prompt=("你是操作系统助教。每轮必须调用工具，不凭空作答。每次只发一个调用。"
+    prompt=("你是操作系统助教。每轮必须调用工具，不凭空作答。每次只发一个调用。CPU 调度用 schedule_cpu；页面置换用 simulate_paging。没有给页框数也要调用模拟工具，省略缺失参数。用户报错时提取 victim、prefix、faults，不能自行填入正确答案。"
             "根据工具结果决定是否需要补充调用，已解决就回复 DONE。计算结果由服务端直接展示。"
             "不要猜测缺失参数。仅当学生明确交卷才评分。初始非空不支持。"
             "同一题追问时只提交变更值，若比较两算法用 compare。当前会话："+json.dumps(state,ensure_ascii=False))
@@ -82,20 +96,25 @@ def decide(t):
     try:
         msg=request_model(t["messages"])
     except httpx.HTTPError:
-        if not t["count"]:
+        if not t["result"]["answer"]:
             raise
         out=t["result"]
         out["status"]="partial"
         out["answer"]+="\n后续模型请求失败，仅显示已完成的工具结果。"
         return {"done":True,"result":out}
+    usage=msg.pop("_usage",{})
+    out=t["result"]
+    out["model_calls"]=out.get("model_calls",0)+1
+    for k,v in usage.items():
+        out[k]=out.get(k,0)+v
     calls=msg.get("tool_calls") or []
     if not calls:
-        if not t["count"]:
+        if not t["result"]["answer"]:
             raise ValueError("模型没有选择工具")
         return {"done":True}
     if len(calls)!=1:
         raise ValueError("仅支持串行工具调用")
-    return {"call":calls[0]}
+    return {"call":calls[0],"result":out}
 
 
 def act(t):
@@ -103,17 +122,30 @@ def act(t):
     call=t["call"]
     fn=call["function"]
     name=fn["name"]
-    params=TOOLS[name].model_validate_json(fn["arguments"])
+    try:
+        params=TOOLS[name].model_validate_json(fn["arguments"])
+    except (ValueError, KeyError):
+        if not online() or out.get("repairs") or t["count"] >= 2:
+            raise
+        out["repairs"] = 1
+        out["events"].append("invalid_arguments")
+        return {"result":out, "count":t["count"]+1, "done":False,
+                "messages":t["messages"]+[{"role":"assistant","content":None,"tool_calls":[call]},
+                 {"role":"tool","tool_call_id":call["id"],
+                  "content":"工具或参数不符合 schema。只根据学生提供的条件修正一次，不要推测缺失值。"}]}
     signature=name+params.model_dump_json()
     if signature in state.setdefault("_seen",[]):
         return {"done":True}
     state["_seen"].append(signature)
-    if name=="grade_exercise" and str(params.page) not in re.findall(r"\d+",t["text"]):
+    if name=="grade_exercise" and re.findall(r"\d+",t["text"]) != [str(params.page)]:
         raise ValueError("请用数字提交答案")
     if name=="make_exercise" and not re.search("题|考我|练习|再来|quiz",t["text"],re.I):
         raise ValueError("请明确要求出题")
     previous=out["runs"]
+    started=perf_counter()
     answer=execute_tool(state,name,params,out)
+    out.setdefault("tools",[]).append(dict(name=name, args=params.model_dump(exclude_none=True),
+                                          elapsed_ms=round(1000*(perf_counter()-started),2)))
     if previous and out["runs"] is not previous:
         out["runs"]=previous+out["runs"]
     out["answer"]=(out["answer"]+"\n"+answer).strip()
@@ -145,5 +177,3 @@ def run(text, state):
     out.update(elapsed_ms=round(1000*(perf_counter()-begin)),correct=state.get("correct",0),
                attempts=state.get("attempts",0))
     return state,out
-
-

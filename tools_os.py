@@ -5,6 +5,7 @@ import random
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StrictInt
+from scheduling import Schedule, cpu_tool
 from paging import simulate, first_error
 
 
@@ -41,7 +42,7 @@ class Clarify(Params):
     """缺少明确可执行的任务时请求补充。"""
 
 
-TOOLS = {"simulate_paging": Solve, "search_notes": Search, "make_exercise": Practice,
+TOOLS = {"schedule_cpu": Schedule, "simulate_paging": Solve, "search_notes": Search, "make_exercise": Practice,
          "grade_exercise": Grade, "clarify": Clarify}
 NOTES = dict(s.strip().split("\n", 1) for s in
              (Path(__file__).parent / "notes/os.md").read_text(encoding="utf-8").split("# ") if s.strip())
@@ -113,19 +114,26 @@ def solve(state, params, out):
         state["weak_point"] = policies[0]
         if err > 1:
             lines.append(f"操作前淘汰顺序为 {run['trace'][err-2]['eviction_order']}，队首优先。")
-    out["sources"] = search(" ".join(policies))
+    state["last_topic"] = " ".join(policies)
+    out["sources"] = search(state["last_topic"])
     out["events"].append("search_notes")
     return "\n".join(lines + [s["text"] for s in out["sources"]])
 
 
 def execute_tool(state, name, params, out):
     out["events"].append(name)
+    if name == "schedule_cpu":
+        result = cpu_tool(state, params, out)
+        if out["status"] != "waiting":
+            out["sources"] = search(state["last_topic"])
+            out["events"].append("search_notes")
+        return result
     if name == "simulate_paging":
         return solve(state, params, out)
     if name == "search_notes":
         notes = search(params.query)
         if not notes and re.search("讲义|依据|刚才",params.query):
-            notes = search(state.get("task",{}).get("policy",""))
+            notes = search(state.get("last_topic",""))
         out["sources"] = notes
         return "\n".join(n["text"] for n in notes) or "当前讲义没有匹配证据，请补充课程关键词。"
     if name == "make_exercise":
@@ -152,4 +160,3 @@ def execute_tool(state, name, params, out):
         return ("答对了。" if correct else "再看看第 3 步。") + f"应淘汰页 {target}。" + NOTES[q["policy"]]
     out["status"] = "waiting"
     return "请提供 FIFO 或 LRU、初始为空的页框数和访问序列，或询问课程概念。"
-

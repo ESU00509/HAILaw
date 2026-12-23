@@ -50,7 +50,8 @@ def history(tid:UUID):
         if not c.execute("SELECT id FROM threads WHERE id=?",(str(tid),)).fetchone():
             raise HTTPException(404)
         rows=c.execute("SELECT result FROM turns WHERE thread=? ORDER BY rowid",(str(tid),))
-        return {"mode":"model" if online() else "local","turns":[json.loads(x[0]) for x in rows]}
+        model = os.getenv("DEEPSEEK_MODEL","deepseek-flash") if os.getenv("DEEPSEEK_API_KEY") else os.getenv("HAI_MODEL")
+        return {"mode":"model" if online() else "local","model":model,"turns":[json.loads(x[0]) for x in rows]}
 
 
 @app.post("/api/threads/{tid}/turns")

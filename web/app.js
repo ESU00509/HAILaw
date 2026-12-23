@@ -40,6 +40,24 @@ function draw(run,index,err){
   }
   paint(index)
 }
+const cpuDemo="比较 FCFS 和 SJF，进程为 P1(0,6) P2(1,4) P3(2,1)，分别给出平均等待时间。";
+function drawCPU(run){
+  const panel=add(trace,"div","","cpu");
+  add(panel,"b",run.policy+" · 平均等待 "+run.mean_wait.toFixed(2)+" · 平均周转 "+run.mean_turnaround.toFixed(2));
+  const chart=add(panel,"div","","gantt");
+  for(const row of run.spans){
+    const el=add(chart,"div",row.name??"空闲",row.name?"job":"idle");
+    el.style.flexGrow=String(row.end-row.start);
+    add(el,"div",row.start+"–"+row.end);
+  }
+  const table=add(panel,"table");
+  const header=add(table,"tr");
+  for(const name of ["进程","到达","运行","开始","结束","等待","周转"])add(header,"th",name);
+  for(const job of run.rows){
+    const tr=add(table,"tr");
+    for(const key of ["name","arrival","burst","start","end","wait","turnaround"])add(tr,"td",job[key]);
+  }
+}
 function show(r,card){
   document.querySelectorAll("article").forEach(e=>e.classList.remove("active"));card?.classList.add("active");
   for(const el of [trace,$("events"),$("notes")])el.replaceChildren();
@@ -48,10 +66,15 @@ function show(r,card){
     if(!r)add(e,"b","1 → 2 → 1 → 3");
     add(e,"p",r?"本轮没有模拟记录。可回放之前的计算。":"运行左侧示例，逐步查看页框变化与淘汰顺序。","hint")
   }
-  r?.runs.forEach((run,j)=>draw(run,(j===0&&r.error_step||run.trace.length)-1,j===0?r.error_step:null));
+  r?.runs.forEach((run,j)=>run.kind==="cpu"?drawCPU(run):draw(run,(j===0&&r.error_step||run.trace.length)-1,j===0?r.error_step:null));
   if(r){
     r.events.forEach((s,i)=>add($("events"),"span",(i+1)+" "+s));
-    add($("events"),"div",(r.mode==="model"?"模型选路":"离线规则")+" · "+r.elapsed_ms+" ms","hint")
+    add($("events"),"div",(r.mode==="model"?"模型选路":"离线规则")+" · "+r.elapsed_ms+" ms"+(r.model_calls?" · "+r.model_calls+" 次模型调用 · "+((r.prompt_tokens||0)+(r.completion_tokens||0))+" tokens":""),"hint");
+    for(const t of r.tools||[]){
+      const d=add($("events"),"details");
+      add(d,"summary",t.name+" · "+t.elapsed_ms+" ms");
+      add(d,"pre",JSON.stringify(t.args,null,2));
+    }
   }else add($("events"),"p","等待第一个任务","hint");
   if(!r?.sources.length)add($("notes"),"p","暂无引用。可以问我 FIFO 或 LRU 的规则。","hint");
   r?.sources.forEach(n=>{const d=add($("notes"),"details");add(d,"summary","操作系统 / "+n.title);add(d,"p",n.text)});
@@ -66,14 +89,15 @@ function render(r){
 async function init(){
   if(!tid){tid=(await api("",{})).id;localStorage.setItem("hai-thread",tid)}
   const h=await api("/"+tid);
-  $("mode").textContent=h.mode==="model"?"模型工具模式":"离线规则模式";
+  $("mode").textContent=h.mode==="model"?(h.model||"模型工具模式"):"离线规则模式";
   chat.replaceChildren();show(null);
   if(!h.turns.length){
     const w=add(chat,"div","","welcome");
     add(w,"b","从一道题开始");
     button(w,"01　帮我找出 FIFO 作答中的错误 ↗",()=>send(demo));
     button(w,"02　同一序列，对比两种算法 ↗",()=>send(compare));
-    button(w,"03　出一道变式题考考我 ↗",()=>send("出一道题考我"))
+    button(w,"03　CPU 调度实验 · FCFS 与 SJF ↗",()=>send(cpuDemo));
+    button(w,"04　出一道变式题考考我 ↗",()=>send("出一道题考我"))
   }
   h.turns.forEach(render)
 }
@@ -88,7 +112,7 @@ async function send(value){
   }catch(e){loading.textContent=e.message;input.value=message}
   finally{busy=false;$("send").disabled=false;$("reset").disabled=false}
 }
-for(const [name,q] of [["示例纠错",demo],["算法对比",compare],["查依据","讲义依据在哪？"],["考考我","换一道题考我"]])
+for(const [name,q] of [["示例纠错",demo],["算法对比",compare],["CPU 调度",cpuDemo],["查依据","讲义依据在哪？"],["考考我","换一道题考我"]])
   button($("actions"),name,()=>send(q));
 $("reset").onclick=()=>{localStorage.removeItem("hai-thread");location.reload()};
 document.querySelector("form").onsubmit=e=>{e.preventDefault();send(input.value)};

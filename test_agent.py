@@ -17,7 +17,7 @@ class AgentTest(unittest.TestCase):
     def setUp(self):
         temp=tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
-        env=patch.dict(os.environ,HAI_DB=str(Path(temp.name)/"test.db"),HAI_API_KEY="")
+        env=patch.dict(os.environ,HAI_DB=str(Path(temp.name)/"test.db"),HAI_API_KEY="",DEEPSEEK_API_KEY="")
         env.start()
         self.addCleanup(env.stop)
         self.client=TestClient(app)
@@ -87,3 +87,26 @@ class AgentTest(unittest.TestCase):
         _,out=run("FIFO，2 个框，访问 1 2 1 3，最后淘汰 2",{})
         self.assertIn("未全部核对",out["answer"])
         self.assertNotIn("首次",out["answer"])
+
+    def test_repair_once(self):
+        def tool(args):
+            return {"tool_calls":[{"id":"fix","type":"function","function":{
+                "name":"simulate_paging","arguments":json.dumps(args)}}]}
+        bad=tool({"frames":0})
+        good=tool({"policy":"FIFO","frames":2,"refs":[1,2]})
+        with patch.dict(os.environ,HAI_API_KEY="fake",HAI_MODEL="fake"), patch(
+                "agent.request_model",side_effect=[bad,good,{"content":"DONE"},bad,bad]):
+            r=self.submit("FIFO 两框，访问 1 2").json()
+            self.assertEqual(r["repairs"],1)
+            self.assertEqual(r["model_calls"],3)
+            self.assertEqual(r["runs"][0]["faults"],2)
+            self.assertEqual(self.submit("错误").status_code,422)
+
+    def test_partial_failure(self):
+        ok={"tool_calls":[{"id":"x","type":"function","function":{
+            "name":"search_notes","arguments":json.dumps({"query":"FIFO"})}}]}
+        with patch.dict(os.environ,HAI_API_KEY="fake",HAI_MODEL="fake"), patch(
+                "agent.request_model",side_effect=[ok,httpx.ReadTimeout("timeout")]):
+            r=self.submit("FIFO").json()
+            self.assertEqual(r["status"],"partial")
+            self.assertEqual(r["sources"][0]["title"],"FIFO")
