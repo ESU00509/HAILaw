@@ -3,6 +3,8 @@ $ErrorActionPreference = 'Stop'
 Set-Location -LiteralPath $PSScriptRoot
 if ($PythonPath) {
     $python = $PythonPath
+    & $python -c "import multipart, pypdf, defusedxml, olefile, pypdfium2, rapidocr_onnxruntime"
+    if ($LASTEXITCODE -ne 0) { throw 'Selected environment lacks document dependencies. Run start.ps1 without -PythonPath to use the project environment.' }
 } else {
 if (!(Test-Path -LiteralPath '.venv\Scripts\python.exe')) {
     python -m venv .venv
@@ -14,6 +16,10 @@ if ($LASTEXITCODE -ne 0) {throw 'Dependency installation failed'}
 }
 $priorDense = $env:HAI_DENSE
 if ($Dense) {
+    if (!$PythonPath) {
+        & $python -m pip install -r requirements-dense.txt
+        if ($LASTEXITCODE -ne 0) { throw 'Cannot install dense encoder dependencies' }
+    }
     & $python -c "from knowledge import encoder; encoder()"
     if ($LASTEXITCODE -ne 0) {throw 'Local BGE-M3 or optional dependencies unavailable'}
     $env:HAI_DENSE = '1'

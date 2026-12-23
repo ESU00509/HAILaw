@@ -183,7 +183,7 @@ async function memoryPanel(filter="open"){
   }
   add(content,"p","按同一浏览器的学习标识保存。通过一道同算法变式题仅表示本次复习通过。","hint");
   button(content,"清空本学习档案及全部对话",async()=>{
-    if(!confirm("将删除本学习标识的所有会话、成绩和错题，无法恢复。确认清空？"))return;
+    if(!confirm("将删除本学习标识的全部课程、资料、会话、成绩和错题，无法恢复。确认清空？"))return;
     const res=await fetch("/api/memory",{method:"DELETE"});
     if(res.ok){localStorage.removeItem("hai-thread");location.reload()}
   },"danger")

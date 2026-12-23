@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HAI-Agent · 操作系统实验室</title>
+<link rel="stylesheet" href="/style.css">
+<header><b><i>H</i> HAI-Agent</b><span>计算机课程实验室</span><small id="mode">连接中</small><a style="color:#9ce0c5" href="/">我的课程</a><button id="library">课程库</button><button id="mistakes">错题本</button><button id="reset">新会话</button></header>
+<main><section><div class="top"><label>OPERATING SYSTEMS　/　01</label><h1>操作系统实验室</h1>
+<p>页面置换与 CPU 调度 · 用执行轨迹核对每一步。</p></div>
+<div id="chat" aria-live="polite"></div>
+<div class="composer"><div id="actions"></div>
+<form><textarea aria-label="输入问题" placeholder="输入算法、页框数和访问序列…" maxlength="1500"></textarea><button id="send">发送 ↑</button></form>
+<footer>Enter 发送　 Shift + Enter 换行</footer></div></section>
+<aside><div class="panel"><div class="bar"><h2>执行轨迹</h2><span id="score">尚未练习</span></div>
+<div id="trace"></div></div>
+<div class="panel"><h2>工具记录</h2><div id="events"></div></div>
+<div class="panel"><h2>课程依据</h2><div id="notes"></div></div></aside></main>
+<dialog id="drawer"><div class="bar"><h2 id="heading"></h2><button id="close">关闭 ×</button></div><div id="content"></div></dialog>
+<script src="/app.js"></script></html>

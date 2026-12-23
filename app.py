@@ -10,6 +10,7 @@ from contextlib import contextmanager
 import httpx
 from fastapi import FastAPI, HTTPException, Request, Response
 import memory
+import courses
 from knowledge import DOCS, search
 from tools_os import Practice, execute_tool
 from fastapi.staticfiles import StaticFiles
@@ -139,9 +140,11 @@ def clear(request:Request):
     with db() as c:
         c.execute("DELETE FROM turns WHERE thread IN (SELECT thread FROM owners WHERE learner=?)",(learner,))
         c.execute("DELETE FROM threads WHERE id IN (SELECT thread FROM owners WHERE learner=?)",(learner,))
-        for table in ("owners","attempts","mistakes"):
+        courses.init(c)
+        for table in ("owners","attempts","mistakes","courses"):
             c.execute(f"DELETE FROM {table} WHERE learner=?",(learner,))
     return {"ok":True}
 
 
+app.include_router(courses.router(db))
 app.mount("/", StaticFiles(directory=Path(__file__).parent/"web",html=True),name="web")
