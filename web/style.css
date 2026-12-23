@@ -7,3 +7,7 @@
 .cpu table{width:100%;text-align:center;border-collapse:collapse;white-space:nowrap;font-size:13px}
 .cpu td,.cpu th{border-bottom:1px solid #e5ebed;padding:4px}.cpu th{color:#4d6769}
 pre{white-space:pre-wrap;overflow-wrap:anywhere}.welcome button{padding:12px}
+dialog{margin:0 0 0 auto;width:min(520px,100%);height:100dvh;max-height:100dvh;max-width:100%;border:0;padding:24px;color:#183941}
+dialog::backdrop{background:#0d293966}dialog article{max-width:100%;margin:14px 0}dialog input{border:none;outline:none;min-width:0;flex:1;font:inherit}
+dialog .bar{margin-bottom:18px}.controls{display:flex;gap:10px;margin:14px 0}.danger{background:#fff3e8;color:#9c3212;margin-top:16px}
+@media(max-width:640px){header{flex-wrap:wrap;height:auto;padding:10px 12px}header small{max-width:100%;overflow-wrap:anywhere}header b{width:46%}header button{padding:4px 12px}main{padding:8px}.welcome button{margin-top:6px;padding:8px}.composer{padding:8px 14px}.top{padding:8px 14px}}

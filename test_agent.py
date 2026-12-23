@@ -17,7 +17,7 @@ class AgentTest(unittest.TestCase):
     def setUp(self):
         temp=tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
-        env=patch.dict(os.environ,HAI_DB=str(Path(temp.name)/"test.db"),HAI_API_KEY="",DEEPSEEK_API_KEY="")
+        env=patch.dict(os.environ,HAI_DENSE="0",HAI_DB=str(Path(temp.name)/"test.db"),HAI_API_KEY="",DEEPSEEK_API_KEY="")
         env.start()
         self.addCleanup(env.stop)
         self.client=TestClient(app)

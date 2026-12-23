@@ -1,0 +1,3 @@
+# Optional local BGE-M3 encoder. Install alongside requirements.txt.
+sentence-transformers>=3.3.1,<6
+torch>=2.5

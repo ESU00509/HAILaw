@@ -53,4 +53,5 @@ Thumbs.db
 rag_store/
 *.db-*
 .env.*
-
+/results.jsonl
+/recheck.jsonl

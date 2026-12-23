@@ -1,5 +1,5 @@
 """Deterministic tools. All student answers and simulator output stay on the server."""
-from pathlib import Path
+from knowledge import NOTES, search
 import re
 import random
 from typing import Literal
@@ -44,19 +44,6 @@ class Clarify(Params):
 
 TOOLS = {"schedule_cpu": Schedule, "simulate_paging": Solve, "search_notes": Search, "make_exercise": Practice,
          "grade_exercise": Grade, "clarify": Clarify}
-NOTES = dict(s.strip().split("\n", 1) for s in
-             (Path(__file__).parent / "notes/os.md").read_text(encoding="utf-8").split("# ") if s.strip())
-
-
-def search(query):
-    names = [n for n in NOTES if n.casefold() in query.casefold()]
-    if "异常" in query or "更多" in query:
-        names.insert(0, "Belady")
-    if "先进先出" in query:
-        names.insert(0, "FIFO")
-    if "最近最少" in query:
-        names.insert(0, "LRU")
-    return [{"title": n, "text": NOTES[n]} for n in dict.fromkeys(names)][:3]
 
 
 def solve(state, params, out):
@@ -109,6 +96,8 @@ def solve(state, params, out):
             lines.append("仅凭总数无法定位首错，请补充每一步的缺页或命中记录。")
     if prefix or "victim" in task or "faults" in task:
         out["events"].append("check_steps")
+    if err or ("faults" in task and task["faults"] != run["faults"]):
+        out["mistake"] = dict(policy=policies[0],frames=task["frames"],refs=task["refs"],step=err,submitted={k:task[k] for k in ("faults","victim","prefix") if k in task},expected=run["faults"])
     if err:
         out["error_step"] = err
         state["weak_point"] = policies[0]
@@ -135,11 +124,13 @@ def execute_tool(state, name, params, out):
         if not notes and re.search("讲义|依据|刚才",params.query):
             notes = search(state.get("last_topic",""))
         out["sources"] = notes
-        return "\n".join(n["text"] for n in notes) or "当前讲义没有匹配证据，请补充课程关键词。"
+        if notes:
+            state["last_topic"] = notes[0]["title"]
+        return "\n".join(f"[{n['id']}] {n['title']} · {n['text']}" for n in notes) or "当前讲义没有匹配证据，请补充课程关键词。"
     if name == "make_exercise":
         if not state.get("exercise"):
             a,b,c = random.sample(range(1,10),3)
-            policy = state.get("weak_point") or state.get("task",{}).get("policy","FIFO")
+            policy = state.get("focus") or state.get("weak_point") or state.get("task",{}).get("policy","FIFO")
             state["exercise"] = {"policy":policy,"refs":[a,b,a,c],"frames":2}
         q = state["exercise"]
         out["status"] = "waiting"
@@ -152,7 +143,9 @@ def execute_tool(state, name, params, out):
         correct = params.page == target
         state["attempts"] = state.get("attempts",0)+1
         state["correct"] = state.get("correct",0)+int(correct)
+        out["graded"] = {"correct":correct, "policy":q["policy"], "review_id":state.pop("review_id",None)}
         if not correct:
+            out["mistake"] = dict(**q,step=len(q["refs"]),submitted={"victim":params.page},expected=run["faults"])
             state["weak_point"] = q["policy"]
         else:
             state.pop("weak_point", None)

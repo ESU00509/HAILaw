@@ -11,6 +11,7 @@ const compare="对比 FIFO 和 LRU，3 个页框，访问 1 2 3 4 1 2 5 1 2 3 4 
 let tid=localStorage.getItem("hai-thread"),busy=false, retry=null;
 async function api(url,data){
   const res=await fetch("/api/threads"+url,data?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)}:{});
+  if(res.status===404 && !data && tid){localStorage.removeItem("hai-thread");tid=null;return init()}
   if(!res.ok){const err=await res.json();throw Error(typeof err.detail==="string"?err.detail:"请求失败")}
   return res.json()
 }
@@ -69,7 +70,7 @@ function show(r,card){
   r?.runs.forEach((run,j)=>run.kind==="cpu"?drawCPU(run):draw(run,(j===0&&r.error_step||run.trace.length)-1,j===0?r.error_step:null));
   if(r){
     r.events.forEach((s,i)=>add($("events"),"span",(i+1)+" "+s));
-    add($("events"),"div",(r.mode==="model"?"模型选路":"离线规则")+" · "+r.elapsed_ms+" ms"+(r.model_calls?" · "+r.model_calls+" 次模型调用 · "+((r.prompt_tokens||0)+(r.completion_tokens||0))+" tokens":""),"hint");
+    add($("events"),"div",(r.mode==="model"?"模型选路":r.mode==="direct"?"直接批改":"离线规则")+" · "+r.elapsed_ms+" ms"+(r.model_calls?" · "+r.model_calls+" 次模型调用 · "+((r.prompt_tokens||0)+(r.completion_tokens||0))+" tokens":""),"hint");
     for(const t of r.tools||[]){
       const d=add($("events"),"details");
       add(d,"summary",t.name+" · "+t.elapsed_ms+" ms");
@@ -77,7 +78,7 @@ function show(r,card){
     }
   }else add($("events"),"p","等待第一个任务","hint");
   if(!r?.sources.length)add($("notes"),"p","暂无引用。可以问我 FIFO 或 LRU 的规则。","hint");
-  r?.sources.forEach(n=>{const d=add($("notes"),"details");add(d,"summary","操作系统 / "+n.title);add(d,"p",n.text)});
+  r?.sources.forEach(n=>{const d=add($("notes"),"details");add(d,"summary","操作系统 / "+n.title+(n.id?" · "+n.id:""));add(d,"p",n.text);if(n.source)add(d,"div",n.source+"  L"+n.line+" · "+n.mode+" · BM25 "+n.bm25+" · cosine "+n.cosine,"hint")});
 }
 function render(r){
   add(chat,"article",r.message,"user");
@@ -88,7 +89,7 @@ function render(r){
 }
 async function init(){
   if(!tid){tid=(await api("",{})).id;localStorage.setItem("hai-thread",tid)}
-  const h=await api("/"+tid);
+  const h=await api("/"+tid);if(!h)return;
   $("mode").textContent=h.mode==="model"?(h.model||"模型工具模式"):"离线规则模式";
   chat.replaceChildren();show(null);
   if(!h.turns.length){
@@ -118,3 +119,73 @@ $("reset").onclick=()=>{localStorage.removeItem("hai-thread");location.reload()}
 document.querySelector("form").onsubmit=e=>{e.preventDefault();send(input.value)};
 input.onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();send(input.value)}};
 init().catch(()=>add(chat,"p","无法恢复会话，请点击新会话。"))
+const drawer=$("drawer"),content=$("content");
+function openPanel(title){
+  content.replaceChildren();$("heading").textContent=title;
+  if(!drawer.open)drawer.showModal()
+}
+$("close").onclick=()=>drawer.close();
+$("library").onclick=()=>{
+  openPanel("课程知识库");
+  const f=add(content,"form"),q=add(f,"input");
+  q.placeholder="查概念，例如快表与缺页";
+  const go=add(f,"button","搜索");
+  const list=add(content,"div");
+  f.onsubmit=async e=>{
+    e.preventDefault();list.replaceChildren();go.disabled=true;
+    list.textContent="正在检索…";
+    try{
+      const res=await fetch("/api/knowledge?q="+encodeURIComponent(q.value));
+      if(!res.ok)throw Error();
+      const data=await res.json();list.replaceChildren();
+      add(list,"p",(data.mode==="hybrid"?"BGE-M3 + BM25 · RRF":"BM25")+"　"+data.docs.length+" 条","hint");
+      for(const d of data.docs){
+        const box=add(list,"article");add(box,"b",d.title);
+        add(box,"p",d.text);add(box,"div",d.source+"  L"+d.line+" · "+d.id,"hint")
+      }
+    }catch{list.textContent="检索失败，请检查本地模型和课程文件。"}
+    finally{go.disabled=false}
+  };
+  f.requestSubmit()
+};
+async function memoryPanel(filter="open"){
+  openPanel("错题与学习记忆");
+  const info=await (await fetch("/api/memory")).json();
+  add(content,"p",info.focus?"优先复习 "+info.focus+" · 新会话也会沿用":"暂无待复习的薄弱点");
+  add(content,"p",info.stats.map(s=>s.policy+" 答对 "+s.correct+"/"+s.count).join("　")||"完成练习后可查看累计成绩","hint");
+  const controls=add(content,"div","","controls");
+  for(const [status,name] of [["open","待复习"],["done","变式已通过"]])
+    button(controls,name+" "+info.items.filter(x=>x.status===status).length,()=>memoryPanel(status),status===filter?"primary":"");
+  for(const item of info.items.filter(x=>x.status===filter)){
+    const d=item.task,card=add(content,"article");
+    add(card,"b",d.policy+" / "+d.frames+" 框　"+(d.step?"第 "+d.step+" 步":"缺页总数")+"有误");
+    add(card,"p","访问 "+d.refs.join(" → "));
+    const detail=add(card,"details");add(detail,"summary","核对作答");
+    if(d.submitted.prefix)add(detail,"p","你的判断　"+d.submitted.prefix.map(x=>x?"缺":"中").join(" "));
+    if(d.submitted.victim!=null)add(detail,"p","你最后淘汰了 "+d.submitted.victim);
+    if(d.submitted.faults!=null)add(detail,"p","你计算的缺页数 "+d.submitted.faults);
+    if(d.correction)add(detail,"p","第 "+d.step+" 步应为"+(d.correction.fault?"缺页":"命中")+(d.correction.evicted!=null?"，淘汰 "+d.correction.evicted:""));
+    add(detail,"p","正确总缺页数 "+d.expected);
+    add(card,"p","答错 "+item.failures+" 次 · 变式复习 "+item.reviews+" 次","hint");
+    const row=add(card,"div","","controls");
+    button(row,"练一道变式题",async()=>{
+      if(busy)return;
+      busy=true;
+      try{
+        const r=await api("/"+tid+"/review/"+item.id,{});
+        drawer.close();chat.querySelector(".welcome")?.remove();render(r);input.focus()
+      }catch(e){alert(e.message)}finally{busy=false}
+    },"primary");
+    button(row,"移除",async()=>{
+      if(!confirm("移除此条错题？累计成绩保留。"))return;
+      await fetch("/api/memory/"+item.id,{method:"DELETE"});memoryPanel(filter)
+    })
+  }
+  add(content,"p","按同一浏览器的学习标识保存。通过一道同算法变式题仅表示本次复习通过。","hint");
+  button(content,"清空本学习档案及全部对话",async()=>{
+    if(!confirm("将删除本学习标识的所有会话、成绩和错题，无法恢复。确认清空？"))return;
+    const res=await fetch("/api/memory",{method:"DELETE"});
+    if(res.ok){localStorage.removeItem("hai-thread");location.reload()}
+  },"danger")
+}
+$("mistakes").onclick=()=>memoryPanel();

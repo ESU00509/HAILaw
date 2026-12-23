@@ -6,6 +6,7 @@ from time import perf_counter
 from typing import TypedDict
 
 import httpx
+from metering import meter
 from langgraph.graph import StateGraph, START, END
 from tools_os import TOOLS, execute_tool
 
@@ -56,7 +57,7 @@ def local_route(text, state):
         args["prefix"]=[x=="缺页" for x in re.findall("(?<!次)缺页|命中",s)]
     if set(args)=={"policy"} and not state.get("task"):
         return "search_notes", {"query":s}
-    return ("simulate_paging",args) if args else ("clarify",{})
+    return ("simulate_paging",args) if args else ("search_notes",{"query":s[:300]})
 
 
 def request_model(messages):
@@ -73,6 +74,7 @@ def request_model(messages):
         json=body)
     res.raise_for_status()
     data=res.json()
+    meter(data.get("usage",{}))
     msg=data["choices"][0]["message"]
     msg["_usage"]={k:data.get("usage",{}).get(k,0) for k in ("prompt_tokens","completion_tokens")}
     return msg
@@ -81,7 +83,7 @@ def request_model(messages):
 def start(t):
     state=t["state"]
     prompt=("你是操作系统助教。每轮必须调用工具，不凭空作答。每次只发一个调用。CPU 调度用 schedule_cpu；页面置换用 simulate_paging。没有给页框数也要调用模拟工具，省略缺失参数。用户报错时提取 victim、prefix、faults，不能自行填入正确答案。"
-            "根据工具结果决定是否需要补充调用，已解决就回复 DONE。计算结果由服务端直接展示。"
+            "概念问答先 search_notes，再仅依据返回片段用一两句话作答，逐句引用方括号内原始片段ID，如 [123456789abc]。无证据则回复 DONE。非概念计算已解决就回复 DONE。计算结果由服务端直接展示。"
             "不要猜测缺失参数。仅当学生明确交卷才评分。初始非空不支持。"
             "同一题追问时只提交变更值，若比较两算法用 compare。当前会话："+json.dumps(state,ensure_ascii=False))
     return {"messages":[{"role":"system","content":prompt},{"role":"user","content":t["text"]}],
@@ -90,6 +92,11 @@ def start(t):
 
 
 def decide(t):
+    # An unambiguous answer to a pending question must not depend on the router.
+    if t["state"].get("exercise") and re.fullmatch(r"[0-9]{1,4}",t["text"].strip()):
+        t["result"]["mode"]="direct"
+        return {"result":t["result"],"call":{"id":"submit","function":{
+            "name":"grade_exercise","arguments":json.dumps({"page":int(t["text"])})}}}
     if not online():
         name,args=local_route(t["text"],t["state"])
         return {"call":{"id":"local","function":{"name":name,"arguments":json.dumps(args)}}}
@@ -111,7 +118,16 @@ def decide(t):
     if not calls:
         if not t["result"]["answer"]:
             raise ValueError("模型没有选择工具")
-        return {"done":True}
+        if out["events"] == ["search_notes"] and out["sources"]:
+            answer=(msg.get("content") or "").strip()
+            ids=set(re.findall(r"\[([0-9a-f]{12})\]",answer))
+            allowed={d["id"] for d in out["sources"]}
+            if ids and ids <= allowed and set(re.findall(r"\[([^\]]*)\]",answer))==ids:
+                out["answer"]=answer
+                out["grounding"]="generated"
+            else:
+                out["grounding"]="extract"
+        return {"done":True, "result":out}
     if len(calls)!=1:
         raise ValueError("仅支持串行工具调用")
     return {"call":calls[0],"result":out}
@@ -137,7 +153,7 @@ def act(t):
     if signature in state.setdefault("_seen",[]):
         return {"done":True}
     state["_seen"].append(signature)
-    if name=="grade_exercise" and re.findall(r"\d+",t["text"]) != [str(params.page)]:
+    if name=="grade_exercise" and [int(n) for n in re.findall(r"\d+",t["text"])] != [params.page]:
         raise ValueError("请用数字提交答案")
     if name=="make_exercise" and not re.search("题|考我|练习|再来|quiz",t["text"],re.I):
         raise ValueError("请明确要求出题")

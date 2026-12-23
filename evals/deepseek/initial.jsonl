@@ -1,0 +1,144 @@
+{"arm": "A", "id": 1, "kind": "concept", "gold": "TLB", "passed": true, "stats": {"calls": 1, "input": 445, "output": 57}, "values": ["TLB"], "events": [], "ms": 1216}
+{"arm": "B", "id": 1, "kind": "concept", "gold": "TLB", "passed": true, "stats": {"calls": 1, "input": 445, "output": 57}, "values": ["TLB"], "events": [], "ms": 1045}
+{"arm": "C", "id": 1, "kind": "concept", "gold": "TLB", "passed": true, "stats": {"calls": 2, "input": 3206, "output": 128}, "values": ["TLB"], "events": [["search_notes"]], "grounding": "generated", "ms": 1587}
+{"arm": "A", "id": 2, "kind": "concept", "gold": "脏页", "passed": true, "stats": {"calls": 1, "input": 431, "output": 56}, "values": ["脏页"], "events": [], "ms": 1160}
+{"arm": "B", "id": 2, "kind": "concept", "gold": "脏页", "passed": true, "stats": {"calls": 1, "input": 431, "output": 68}, "values": ["脏页"], "events": [], "ms": 905}
+{"arm": "C", "id": 2, "kind": "concept", "gold": "脏页", "passed": true, "stats": {"calls": 2, "input": 3206, "output": 118}, "values": ["脏页"], "events": [["search_notes"]], "grounding": "generated", "ms": 1911}
+{"arm": "A", "id": 3, "kind": "concept", "gold": "周转时间", "passed": true, "stats": {"calls": 1, "input": 425, "output": 30}, "values": ["周转时间"], "events": [], "ms": 650}
+{"arm": "B", "id": 3, "kind": "concept", "gold": "周转时间", "passed": true, "stats": {"calls": 1, "input": 425, "output": 30}, "values": ["周转时间"], "events": [], "ms": 582}
+{"arm": "C", "id": 3, "kind": "concept", "gold": "周转时间", "passed": true, "stats": {"calls": 2, "input": 3221, "output": 68}, "values": ["周转时间"], "events": [["search_notes"]], "grounding": "generated", "ms": 1409}
+{"arm": "A", "id": 4, "kind": "concept", "gold": "响应时间", "passed": true, "stats": {"calls": 1, "input": 433, "output": 43}, "values": ["响应时间"], "events": [], "ms": 686}
+{"arm": "B", "id": 4, "kind": "concept", "gold": "响应时间", "passed": true, "stats": {"calls": 1, "input": 433, "output": 43}, "values": ["响应时间"], "events": [], "ms": 641}
+{"arm": "C", "id": 4, "kind": "concept", "gold": "响应时间", "passed": true, "stats": {"calls": 2, "input": 3221, "output": 76}, "values": ["响应时间"], "events": [["search_notes"]], "grounding": "generated", "ms": 1469}
+{"arm": "A", "id": 5, "kind": "concept", "gold": "抖动", "passed": true, "stats": {"calls": 1, "input": 451, "output": 49}, "values": ["抖动"], "events": [], "ms": 791}
+{"arm": "B", "id": 5, "kind": "concept", "gold": "抖动", "passed": true, "stats": {"calls": 1, "input": 451, "output": 55}, "values": ["抖动"], "events": [], "ms": 766}
+{"arm": "C", "id": 5, "kind": "concept", "gold": "抖动", "passed": true, "stats": {"calls": 2, "input": 3212, "output": 84}, "values": ["抖动"], "events": [["search_notes"]], "grounding": "generated", "ms": 1471}
+{"arm": "A", "id": 6, "kind": "concept", "gold": "饥饿", "passed": true, "stats": {"calls": 1, "input": 434, "output": 39}, "values": ["饥饿"], "events": [], "ms": 771}
+{"arm": "B", "id": 6, "kind": "concept", "gold": "饥饿", "passed": true, "stats": {"calls": 1, "input": 434, "output": 38}, "values": ["饥饿"], "events": [], "ms": 697}
+{"arm": "C", "id": 6, "kind": "concept", "gold": "饥饿", "passed": true, "stats": {"calls": 2, "input": 3211, "output": 101}, "values": ["饥饿"], "events": [["search_notes"]], "grounding": "generated", "ms": 1891}
+{"arm": "A", "id": 7, "kind": "concept", "gold": "局部性", "passed": true, "stats": {"calls": 1, "input": 429, "output": 30}, "values": ["局部性"], "events": [], "ms": 879}
+{"arm": "B", "id": 7, "kind": "concept", "gold": "局部性", "passed": true, "stats": {"calls": 1, "input": 429, "output": 30}, "values": ["局部性"], "events": [], "ms": 667}
+{"arm": "C", "id": 7, "kind": "concept", "gold": "局部性", "passed": true, "stats": {"calls": 2, "input": 3209, "output": 64}, "values": ["局部性"], "events": [["search_notes"]], "grounding": "generated", "ms": 1747}
+{"arm": "A", "id": 8, "kind": "concept", "gold": "死锁", "passed": true, "stats": {"calls": 1, "input": 424, "output": 28}, "values": ["死锁"], "events": [], "ms": 982}
+{"arm": "B", "id": 8, "kind": "concept", "gold": "死锁", "passed": true, "stats": {"calls": 1, "input": 424, "output": 29}, "values": ["死锁"], "events": [], "ms": 845}
+{"arm": "C", "id": 8, "kind": "concept", "gold": "死锁", "passed": true, "stats": {"calls": 2, "input": 3200, "output": 74}, "values": ["死锁"], "events": [["search_notes"]], "grounding": "generated", "ms": 1640}
+{"arm": "A", "id": 9, "kind": "concept", "gold": "进程与线程", "passed": true, "stats": {"calls": 1, "input": 439, "output": 36}, "values": ["进程与线程"], "events": [], "ms": 813}
+{"arm": "B", "id": 9, "kind": "concept", "gold": "进程与线程", "passed": true, "stats": {"calls": 1, "input": 439, "output": 36}, "values": ["进程与线程"], "events": [], "ms": 872}
+{"arm": "C", "id": 9, "kind": "concept", "gold": "进程与线程", "passed": true, "stats": {"calls": 2, "input": 3214, "output": 72}, "values": ["进程与线程"], "events": [["search_notes"]], "grounding": "generated", "ms": 1749}
+{"arm": "A", "id": 10, "kind": "count", "gold": 8, "passed": true, "stats": {"calls": 1, "input": 462, "output": 76}, "values": [8], "events": [], "ms": 787}
+{"arm": "B", "id": 10, "kind": "count", "gold": 8, "passed": true, "stats": {"calls": 1, "input": 462, "output": 76}, "values": [8], "events": [], "ms": 924}
+{"arm": "C", "id": 10, "kind": "count", "gold": 8, "passed": true, "stats": {"calls": 2, "input": 3233, "output": 131}, "values": [8], "events": [["simulate_paging", "search_notes"]], "ms": 1697}
+{"arm": "A", "id": 11, "kind": "count", "gold": 9, "passed": true, "stats": {"calls": 1, "input": 449, "output": 67}, "values": [9], "events": [], "ms": 739}
+{"arm": "B", "id": 11, "kind": "count", "gold": 9, "passed": true, "stats": {"calls": 1, "input": 449, "output": 74}, "values": [9], "events": [], "ms": 957}
+{"arm": "C", "id": 11, "kind": "count", "gold": 9, "passed": true, "stats": {"calls": 2, "input": 3227, "output": 121}, "values": [9], "events": [["simulate_paging", "search_notes"]], "ms": 1543}
+{"arm": "A", "id": 12, "kind": "count", "gold": 6, "passed": false, "stats": {"calls": 1, "input": 466, "output": 106}, "values": [7], "events": [], "ms": 1121}
+{"arm": "B", "id": 12, "kind": "count", "gold": 6, "passed": false, "stats": {"calls": 1, "input": 466, "output": 106}, "values": [7], "events": [], "ms": 817}
+{"arm": "C", "id": 12, "kind": "count", "gold": 6, "passed": true, "stats": {"calls": 2, "input": 3245, "output": 139}, "values": [6], "events": [["simulate_paging", "search_notes"]], "ms": 1540}
+{"arm": "A", "id": 13, "kind": "count", "gold": 9, "passed": false, "stats": {"calls": 1, "input": 453, "output": 79}, "values": [10], "events": [], "ms": 1074}
+{"arm": "B", "id": 13, "kind": "count", "gold": 9, "passed": false, "stats": {"calls": 1, "input": 453, "output": 79}, "values": [10], "events": [], "ms": 927}
+{"arm": "C", "id": 13, "kind": "count", "gold": 9, "passed": true, "stats": {"calls": 2, "input": 3239, "output": 127}, "values": [9], "events": [["simulate_paging", "search_notes"]], "ms": 1593}
+{"arm": "A", "id": 14, "kind": "count", "gold": 7, "passed": false, "stats": {"calls": 1, "input": 470, "output": 74}, "values": [8], "events": [], "ms": 1195}
+{"arm": "B", "id": 14, "kind": "count", "gold": 7, "passed": false, "stats": {"calls": 1, "input": 470, "output": 82}, "values": [8], "events": [], "ms": 797}
+{"arm": "C", "id": 14, "kind": "count", "gold": 7, "passed": true, "stats": {"calls": 2, "input": 3259, "output": 140}, "values": [7], "events": [["simulate_paging", "search_notes"]], "ms": 1991}
+{"arm": "A", "id": 15, "kind": "count", "gold": 7, "passed": false, "stats": {"calls": 1, "input": 447, "output": 93}, "values": [6], "events": [], "ms": 1278}
+{"arm": "B", "id": 15, "kind": "count", "gold": 7, "passed": false, "stats": {"calls": 1, "input": 447, "output": 82}, "values": [6], "events": [], "ms": 815}
+{"arm": "C", "id": 15, "kind": "count", "gold": 7, "passed": true, "stats": {"calls": 2, "input": 3218, "output": 130}, "values": [7], "events": [["simulate_paging", "search_notes"]], "ms": 1742}
+{"arm": "A", "id": 16, "kind": "count", "gold": 5, "passed": false, "stats": {"calls": 1, "input": 464, "output": 85}, "values": [7], "events": [], "ms": 934}
+{"arm": "B", "id": 16, "kind": "count", "gold": 5, "passed": false, "stats": {"calls": 1, "input": 464, "output": 70}, "values": [7], "events": [], "ms": 769}
+{"arm": "C", "id": 16, "kind": "count", "gold": 5, "passed": true, "stats": {"calls": 2, "input": 3238, "output": 130}, "values": [5], "events": [["simulate_paging", "search_notes"]], "ms": 2043}
+{"arm": "A", "id": 17, "kind": "count", "gold": 9, "passed": true, "stats": {"calls": 1, "input": 451, "output": 97}, "values": [9], "events": [], "ms": 988}
+{"arm": "B", "id": 17, "kind": "count", "gold": 9, "passed": true, "stats": {"calls": 1, "input": 451, "output": 92}, "values": [9], "events": [], "ms": 914}
+{"arm": "C", "id": 17, "kind": "count", "gold": 9, "passed": true, "stats": {"calls": 2, "input": 3234, "output": 124}, "values": [9], "events": [["simulate_paging", "search_notes"]], "ms": 1327}
+{"arm": "A", "id": 18, "kind": "count", "gold": 7, "passed": false, "stats": {"calls": 1, "input": 467, "output": 105}, "values": [10], "events": [], "ms": 950}
+{"arm": "B", "id": 18, "kind": "count", "gold": 7, "passed": false, "stats": {"calls": 1, "input": 467, "output": 107}, "values": [10], "events": [], "ms": 1193}
+{"arm": "C", "id": 18, "kind": "count", "gold": 7, "passed": true, "stats": {"calls": 2, "input": 3252, "output": 141}, "values": [7], "events": [["simulate_paging", "search_notes"]], "ms": 1590}
+{"arm": "A", "id": 19, "kind": "count", "gold": 11, "passed": false, "stats": {"calls": 1, "input": 454, "output": 88}, "values": [10], "events": [], "ms": 803}
+{"arm": "B", "id": 19, "kind": "count", "gold": 11, "passed": false, "stats": {"calls": 1, "input": 454, "output": 90}, "values": [10], "events": [], "ms": 876}
+{"arm": "C", "id": 19, "kind": "count", "gold": 11, "passed": true, "stats": {"calls": 2, "input": 3248, "output": 145}, "values": [11], "events": [["simulate_paging", "search_notes"]], "ms": 1902}
+{"arm": "A", "id": 20, "kind": "count", "gold": 8, "passed": true, "stats": {"calls": 1, "input": 462, "output": 63}, "values": [8], "events": [], "ms": 938}
+{"arm": "B", "id": 20, "kind": "count", "gold": 8, "passed": true, "stats": {"calls": 1, "input": 462, "output": 63}, "values": [8], "events": [], "ms": 776}
+{"arm": "C", "id": 20, "kind": "count", "gold": 8, "passed": true, "stats": {"calls": 2, "input": 3233, "output": 132}, "values": [8], "events": [["simulate_paging", "search_notes"]], "ms": 1458}
+{"arm": "A", "id": 21, "kind": "count", "gold": 4, "passed": false, "stats": {"calls": 1, "input": 448, "output": 73}, "values": [3], "events": [], "ms": 931}
+{"arm": "B", "id": 21, "kind": "count", "gold": 4, "passed": true, "stats": {"calls": 1, "input": 448, "output": 76}, "values": [4], "events": [], "ms": 1075}
+{"arm": "C", "id": 21, "kind": "count", "gold": 4, "passed": true, "stats": {"calls": 2, "input": 3225, "output": 133}, "values": [4], "events": [["simulate_paging", "search_notes"]], "ms": 1375}
+{"arm": "A", "id": 22, "kind": "error", "gold": 7, "passed": true, "stats": {"calls": 1, "input": 483, "output": 56}, "values": [7], "events": [], "ms": 888}
+{"arm": "B", "id": 22, "kind": "error", "gold": 7, "passed": true, "stats": {"calls": 1, "input": 483, "output": 68}, "values": [7], "events": [], "ms": 1164}
+{"arm": "C", "id": 22, "kind": "error", "gold": 7, "passed": true, "stats": {"calls": 2, "input": 3345, "output": 154}, "values": [7], "events": [["simulate_paging", "check_steps", "search_notes"]], "ms": 2160}
+{"arm": "A", "id": 23, "kind": "error", "gold": 9, "passed": true, "stats": {"calls": 1, "input": 474, "output": 55}, "values": [9], "events": [], "ms": 1100}
+{"arm": "B", "id": 23, "kind": "error", "gold": 9, "passed": false, "stats": {"calls": 1, "input": 474, "output": 56}, "values": [8], "events": [], "ms": 696}
+{"arm": "C", "id": 23, "kind": "error", "gold": 9, "passed": true, "stats": {"calls": 2, "input": 3354, "output": 161}, "values": [9], "events": [["simulate_paging", "check_steps", "search_notes"]], "ms": 1666}
+{"arm": "A", "id": 24, "kind": "error", "gold": 7, "passed": true, "stats": {"calls": 1, "input": 493, "output": 54}, "values": [7], "events": [], "ms": 802}
+{"arm": "B", "id": 24, "kind": "error", "gold": 7, "passed": true, "stats": {"calls": 1, "input": 493, "output": 55}, "values": [7], "events": [], "ms": 773}
+{"arm": "C", "id": 24, "kind": "error", "gold": 7, "passed": true, "stats": {"calls": 2, "input": 3382, "output": 161}, "values": [7], "events": [["simulate_paging", "check_steps", "search_notes"]], "ms": 1869}
+{"arm": "A", "id": 25, "kind": "error", "gold": 2, "passed": true, "stats": {"calls": 1, "input": 484, "output": 45}, "values": [2], "events": [], "ms": 778}
+{"arm": "B", "id": 25, "kind": "error", "gold": 2, "passed": false, "stats": {"calls": 1, "input": 484, "output": 230}, "values": [3], "events": [], "ms": 1246}
+{"arm": "C", "id": 25, "kind": "error", "gold": 2, "passed": true, "stats": {"calls": 2, "input": 3378, "output": 181}, "values": [2], "events": [["simulate_paging", "check_steps", "search_notes"]], "ms": 2019}
+{"arm": "A", "id": 26, "kind": "error", "gold": 8, "passed": true, "stats": {"calls": 1, "input": 502, "output": 49}, "values": [8], "events": [], "ms": 948}
+{"arm": "B", "id": 26, "kind": "error", "gold": 8, "passed": true, "stats": {"calls": 1, "input": 502, "output": 62}, "values": [8], "events": [], "ms": 982}
+{"arm": "C", "id": 26, "kind": "error", "gold": 8, "passed": true, "stats": {"calls": 2, "input": 3410, "output": 174}, "values": [8], "events": [["simulate_paging", "check_steps", "search_notes"]], "ms": 1781}
+{"arm": "A", "id": 27, "kind": "error", "gold": 6, "passed": true, "stats": {"calls": 1, "input": 469, "output": 44}, "values": [6], "events": [], "ms": 1034}
+{"arm": "B", "id": 27, "kind": "error", "gold": 6, "passed": true, "stats": {"calls": 1, "input": 469, "output": 46}, "values": [6], "events": [], "ms": 1050}
+{"arm": "C", "id": 27, "kind": "error", "gold": 6, "passed": true, "stats": {"calls": 2, "input": 3339, "output": 164}, "values": [6], "events": [["simulate_paging", "check_steps", "search_notes"]], "ms": 1610}
+{"arm": "A", "id": 28, "kind": "error", "gold": 2, "passed": false, "stats": {"calls": 1, "input": 488, "output": 50}, "values": [6], "events": [], "ms": 1076}
+{"arm": "B", "id": 28, "kind": "error", "gold": 2, "passed": true, "stats": {"calls": 1, "input": 488, "output": 50}, "values": [2], "events": [], "ms": 1127}
+{"arm": "C", "id": 28, "kind": "error", "gold": 2, "passed": true, "stats": {"calls": 2, "input": 3357, "output": 166}, "values": [2], "events": [["simulate_paging", "check_steps", "search_notes"]], "ms": 1857}
+{"arm": "A", "id": 29, "kind": "error", "gold": 7, "passed": true, "stats": {"calls": 1, "input": 480, "output": 48}, "values": [7], "events": [], "ms": 811}
+{"arm": "B", "id": 29, "kind": "error", "gold": 7, "passed": true, "stats": {"calls": 1, "input": 480, "output": 47}, "values": [7], "events": [], "ms": 615}
+{"arm": "C", "id": 29, "kind": "error", "gold": 7, "passed": true, "stats": {"calls": 2, "input": 3370, "output": 176}, "values": [7], "events": [["simulate_paging", "check_steps", "search_notes"]], "ms": 1794}
+{"arm": "A", "id": 30, "kind": "error", "gold": 9, "passed": false, "stats": {"calls": 1, "input": 494, "output": 147}, "values": [8], "events": [], "ms": 1197}
+{"arm": "B", "id": 30, "kind": "error", "gold": 9, "passed": false, "stats": {"calls": 1, "input": 494, "output": 52}, "values": [8], "events": [], "ms": 956}
+{"arm": "C", "id": 30, "kind": "error", "gold": 9, "passed": true, "stats": {"calls": 2, "input": 3390, "output": 169}, "values": [9], "events": [["simulate_paging", "check_steps", "search_notes"]], "ms": 1603}
+{"arm": "A", "id": 31, "kind": "error", "gold": 7, "passed": true, "stats": {"calls": 1, "input": 489, "output": 63}, "values": [7], "events": [], "ms": 947}
+{"arm": "B", "id": 31, "kind": "error", "gold": 7, "passed": true, "stats": {"calls": 1, "input": 489, "output": 55}, "values": [7], "events": [], "ms": 1084}
+{"arm": "C", "id": 31, "kind": "error", "gold": 7, "passed": true, "stats": {"calls": 2, "input": 3394, "output": 172}, "values": [7], "events": [["simulate_paging", "check_steps", "search_notes"]], "ms": 2282}
+{"arm": "A", "id": 32, "kind": "error", "gold": 7, "passed": true, "stats": {"calls": 1, "input": 484, "output": 45}, "values": [7], "events": [], "ms": 918}
+{"arm": "B", "id": 32, "kind": "error", "gold": 7, "passed": true, "stats": {"calls": 1, "input": 484, "output": 42}, "values": [7], "events": [], "ms": 1165}
+{"arm": "C", "id": 32, "kind": "error", "gold": 7, "passed": true, "stats": {"calls": 2, "input": 3349, "output": 152}, "values": [7], "events": [["simulate_paging", "check_steps", "search_notes"]], "ms": 2099}
+{"arm": "A", "id": 33, "kind": "error", "gold": 3, "passed": true, "stats": {"calls": 1, "input": 474, "output": 43}, "values": [3], "events": [], "ms": 892}
+{"arm": "B", "id": 33, "kind": "error", "gold": 3, "passed": true, "stats": {"calls": 1, "input": 474, "output": 43}, "values": [3], "events": [], "ms": 816}
+{"arm": "C", "id": 33, "kind": "error", "gold": 3, "passed": true, "stats": {"calls": 2, "input": 3351, "output": 164}, "values": [3], "events": [["simulate_paging", "check_steps", "search_notes"]], "ms": 1498}
+{"arm": "A", "id": 34, "kind": "follow", "gold": [6, 6], "passed": false, "stats": {"calls": 2, "input": 899, "output": 115}, "values": [7, null], "events": [], "ms": 1698}
+{"arm": "B", "id": 34, "kind": "follow", "gold": [6, 6], "passed": false, "stats": {"calls": 2, "input": 1020, "output": 154}, "values": [7, 6], "events": [], "ms": 1442}
+{"arm": "C", "id": 34, "kind": "follow", "gold": [6, 6], "passed": true, "stats": {"calls": 4, "input": 6456, "output": 192}, "values": [6, 6], "events": [["simulate_paging", "search_notes"], ["simulate_paging", "search_notes"]], "ms": 2641}
+{"arm": "A", "id": 35, "kind": "follow", "gold": [6, 6], "passed": false, "stats": {"calls": 2, "input": 905, "output": 112}, "values": [7, null], "events": [], "ms": 1655}
+{"arm": "B", "id": 35, "kind": "follow", "gold": [6, 6], "passed": false, "stats": {"calls": 2, "input": 1004, "output": 120}, "values": [7, 7], "events": [], "ms": 1358}
+{"arm": "C", "id": 35, "kind": "follow", "gold": [6, 6], "passed": true, "stats": {"calls": 4, "input": 6459, "output": 176}, "values": [6, 6], "events": [["simulate_paging", "search_notes"], ["simulate_paging", "search_notes"]], "ms": 3180}
+{"arm": "A", "id": 36, "kind": "follow", "gold": [7, 6], "passed": false, "stats": {"calls": 2, "input": 903, "output": 126}, "values": [8, null], "events": [], "ms": 1662}
+{"arm": "B", "id": 36, "kind": "follow", "gold": [7, 6], "passed": false, "stats": {"calls": 2, "input": 1026, "output": 144}, "values": [7, 7], "events": [], "ms": 1549}
+{"arm": "C", "id": 36, "kind": "follow", "gold": [7, 6], "passed": true, "stats": {"calls": 4, "input": 6478, "output": 194}, "values": [7, 6], "events": [["simulate_paging", "search_notes"], ["simulate_paging", "search_notes"]], "ms": 2853}
+{"arm": "A", "id": 37, "kind": "follow", "gold": [11, 11], "passed": false, "stats": {"calls": 2, "input": 909, "output": 122}, "values": [9, null], "events": [], "ms": 1513}
+{"arm": "B", "id": 37, "kind": "follow", "gold": [11, 11], "passed": false, "stats": {"calls": 2, "input": 1042, "output": 168}, "values": [9, 10], "events": [], "ms": 1703}
+{"arm": "C", "id": 37, "kind": "follow", "gold": [11, 11], "passed": true, "stats": {"calls": 4, "input": 6489, "output": 201}, "values": [11, 11], "events": [["simulate_paging", "search_notes"], ["simulate_paging", "search_notes"]], "ms": 2983}
+{"arm": "A", "id": 38, "kind": "follow", "gold": [9, 10], "passed": false, "stats": {"calls": 2, "input": 907, "output": 139}, "values": [10, null], "events": [], "ms": 1676}
+{"arm": "B", "id": 38, "kind": "follow", "gold": [9, 10], "passed": false, "stats": {"calls": 2, "input": 1041, "output": 163}, "values": [10, 9], "events": [], "ms": 1759}
+{"arm": "C", "id": 38, "kind": "follow", "gold": [9, 10], "passed": true, "stats": {"calls": 4, "input": 6508, "output": 204}, "values": [9, 10], "events": [["simulate_paging", "search_notes"], ["simulate_paging", "search_notes"]], "ms": 3317}
+{"arm": "A", "id": 39, "kind": "follow", "gold": [4, 4], "passed": false, "stats": {"calls": 2, "input": 903, "output": 117}, "values": [4, null], "events": [], "ms": 1372}
+{"arm": "B", "id": 39, "kind": "follow", "gold": [4, 4], "passed": true, "stats": {"calls": 2, "input": 1004, "output": 136}, "values": [4, 4], "events": [], "ms": 1550}
+{"arm": "C", "id": 39, "kind": "follow", "gold": [4, 4], "passed": true, "stats": {"calls": 4, "input": 6446, "output": 191}, "values": [4, 4], "events": [["simulate_paging", "search_notes"], ["simulate_paging", "search_notes"]], "ms": 2880}
+{"arm": "A", "id": 40, "kind": "follow", "gold": [7, 7], "passed": false, "stats": {"calls": 2, "input": 901, "output": 140}, "values": [8, null], "events": [], "ms": 1353}
+{"arm": "B", "id": 40, "kind": "follow", "gold": [7, 7], "passed": false, "stats": {"calls": 2, "input": 1023, "output": 152}, "values": [8, 7], "events": [], "ms": 1299}
+{"arm": "C", "id": 40, "kind": "follow", "gold": [7, 7], "passed": true, "stats": {"calls": 4, "input": 6469, "output": 195}, "values": [7, 7], "events": [["simulate_paging", "search_notes"], ["simulate_paging", "search_notes"]], "ms": 3406}
+{"arm": "A", "id": 41, "kind": "follow", "gold": [9, 9], "passed": false, "stats": {"calls": 2, "input": 906, "output": 122}, "values": [9, null], "events": [], "ms": 1493}
+{"arm": "B", "id": 41, "kind": "follow", "gold": [9, 9], "passed": true, "stats": {"calls": 2, "input": 1022, "output": 189}, "values": [9, 9], "events": [], "ms": 1386}
+{"arm": "C", "id": 41, "kind": "follow", "gold": [9, 9], "passed": true, "stats": {"calls": 4, "input": 6472, "output": 182}, "values": [9, 9], "events": [["simulate_paging", "search_notes"], ["simulate_paging", "search_notes"]], "ms": 3060}
+{"arm": "A", "id": 42, "kind": "follow", "gold": [5, 5], "passed": false, "stats": {"calls": 2, "input": 905, "output": 127}, "values": [5, null], "events": [], "ms": 2096}
+{"arm": "B", "id": 42, "kind": "follow", "gold": [5, 5], "passed": true, "stats": {"calls": 2, "input": 1058, "output": 210}, "values": [5, 5], "events": [], "ms": 1479}
+{"arm": "C", "id": 42, "kind": "follow", "gold": [5, 5], "passed": true, "stats": {"calls": 4, "input": 6491, "output": 193}, "values": [5, 5], "events": [["simulate_paging", "search_notes"], ["simulate_paging", "search_notes"]], "ms": 3719}
+{"arm": "C", "id": 43, "kind": "missing", "gold": "frames", "passed": true, "stats": {"calls": 1, "input": 1527, "output": 84}, "values": ["frames"], "events": [["simulate_paging"]], "ms": 793}
+{"arm": "C", "id": 44, "kind": "missing", "gold": "frames", "passed": true, "stats": {"calls": 1, "input": 1528, "output": 86}, "values": ["frames"], "events": [["simulate_paging"]], "ms": 648}
+{"arm": "C", "id": 45, "kind": "missing", "gold": "frames", "passed": true, "stats": {"calls": 1, "input": 1531, "output": 90}, "values": ["frames"], "events": [["simulate_paging"]], "ms": 1079}
+{"arm": "C", "id": 46, "kind": "missing", "gold": "frames", "passed": true, "stats": {"calls": 1, "input": 1532, "output": 92}, "values": ["frames"], "events": [["simulate_paging"]], "ms": 824}
+{"arm": "C", "id": 47, "kind": "missing", "gold": "frames", "passed": true, "stats": {"calls": 1, "input": 1535, "output": 96}, "values": ["frames"], "events": [["simulate_paging"]], "ms": 724}
+{"arm": "C", "id": 48, "kind": "missing", "gold": "frames", "passed": true, "stats": {"calls": 1, "input": 1526, "output": 83}, "values": ["frames"], "events": [["simulate_paging"]], "ms": 688}
+{"arm": "C", "id": 49, "kind": "missing", "gold": "frames", "passed": true, "stats": {"calls": 1, "input": 1529, "output": 87}, "values": ["frames"], "events": [["simulate_paging"]], "ms": 753}
+{"arm": "C", "id": 50, "kind": "missing", "gold": "frames", "passed": true, "stats": {"calls": 1, "input": 1530, "output": 89}, "values": ["frames"], "events": [["simulate_paging"]], "ms": 1244}
+{"arm": "C", "id": 51, "kind": "missing", "gold": "frames", "passed": true, "stats": {"calls": 1, "input": 1533, "output": 93}, "values": ["frames"], "events": [["simulate_paging"]], "ms": 881}
+{"arm": "C", "id": 52, "kind": "quiz", "gold": true, "passed": true, "stats": {"calls": 4, "input": 6388, "output": 191}, "values": ["ok", "waiting", true], "events": [["simulate_paging", "search_notes"], ["make_exercise"], ["grade_exercise"]], "ms": 2890}
+{"arm": "C", "id": 53, "kind": "quiz", "gold": false, "passed": false, "stats": {"calls": 5, "input": 8041, "output": 203}, "values": ["ok", "waiting", null], "events": [["simulate_paging", "search_notes"], ["make_exercise"], ["invalid_arguments", "clarify"]], "ms": 3694}
+{"arm": "C", "id": 54, "kind": "quiz", "gold": true, "passed": true, "stats": {"calls": 4, "input": 6414, "output": 199}, "values": ["ok", "waiting", true], "events": [["simulate_paging", "search_notes"], ["make_exercise"], ["grade_exercise"]], "ms": 3129}
+{"arm": "C", "id": 55, "kind": "quiz", "gold": false, "passed": false, "stats": {"calls": 5, "input": 8073, "output": 209}, "values": ["ok", "waiting", null], "events": [["simulate_paging", "search_notes"], ["make_exercise"], ["invalid_arguments", "clarify"]], "ms": 3977}
+{"arm": "C", "id": 56, "kind": "quiz", "gold": true, "passed": true, "stats": {"calls": 4, "input": 6438, "output": 197}, "values": ["ok", "waiting", true], "events": [["simulate_paging", "search_notes"], ["make_exercise"], ["grade_exercise"]], "ms": 2884}
+{"arm": "C", "id": 57, "kind": "quiz", "gold": false, "passed": true, "stats": {"calls": 4, "input": 6370, "output": 190}, "values": ["ok", "waiting", false], "events": [["simulate_paging", "search_notes"], ["make_exercise"], ["grade_exercise"]], "ms": 3010}
+{"arm": "C", "id": 58, "kind": "quiz", "gold": true, "passed": true, "stats": {"calls": 4, "input": 6401, "output": 196}, "values": ["ok", "waiting", true], "events": [["simulate_paging", "search_notes"], ["make_exercise"], ["grade_exercise"]], "ms": 2681}
+{"arm": "C", "id": 59, "kind": "quiz", "gold": false, "passed": true, "stats": {"calls": 4, "input": 6394, "output": 184}, "values": ["ok", "waiting", false], "events": [["simulate_paging", "search_notes"], ["make_exercise"], ["grade_exercise"]], "ms": 2919}
+{"arm": "C", "id": 60, "kind": "quiz", "gold": true, "passed": true, "stats": {"calls": 4, "input": 6427, "output": 202}, "values": ["ok", "waiting", true], "events": [["simulate_paging", "search_notes"], ["make_exercise"], ["grade_exercise"]], "ms": 3137}
